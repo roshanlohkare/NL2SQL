@@ -16,10 +16,11 @@ if is_langchain_available():
     from langchain.chat_models import ChatOpenAI
     from langchain.chains import ConversationChain
     from langchain.memory import ConversationBufferMemory
-
-    def create_conversational_agent(api_key: str, model: str='gpt-4o'):
-        # Create a simple conversational agent with memory for follow-up clarification.
-        llm = ChatOpenAI(openai_api_key=api_key, model_name=model, temperature=0.0)
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    
+    def create_conversational_agent(api_key: str, model: str='gemini-pro'):
+        # Create a conversational agent using Gemini
+        llm = ChatGoogleGenerativeAI(google_api_key=api_key, model=model, temperature=0.0)
         memory = ConversationBufferMemory(memory_key='chat_history')
         conv = ConversationChain(llm=llm, memory=memory, verbose=False)
         return conv

@@ -7,7 +7,7 @@ SCHEMA_FILE = Path(__file__).parent / 'sample_data.sql'
 def get_schema_text():
     return SCHEMA_FILE.read_text()
 
-def handle_nl_request(nl_text, openai_api_key=None, model='gpt-4o', max_clarify=1, use_langchain=False):
+def handle_nl_request(nl_text, gemini_api_key=None, max_clarify=1, use_langchain=False):
     """Process a natural language request. Attempts generation and, if the model indicates ambiguity,
     returns a clarification prompt to the user (simple approach). Optionally, create a LangChain conversational agent
     for multi-turn clarifications if requested and available.
@@ -24,7 +24,7 @@ def handle_nl_request(nl_text, openai_api_key=None, model='gpt-4o', max_clarify=
             use_langchain = False
 
     # Attempt generation
-    sql = generate_sql_from_nl(nl_text, schema, openai_api_key=openai_api_key, model=model)
+    sql = generate_sql_from_nl(nl_text, schema, gemini_api_key=gemini_api_key)
     if sql == 'CANNOT_ANSWER':
         return {'sql': None, 'result': [], 'message': 'Cannot answer based on available schema.'}
 

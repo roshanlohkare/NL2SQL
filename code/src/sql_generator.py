@@ -48,24 +48,49 @@ def sanitize_sql_text(text: str) -> str:
         text = text.split(";")[0].strip() + ";"
     return text
 
-def generate_sql_from_nl(nl_query: str, schema_text: str, openai_api_key: str=None, model: str="gpt-4o") -> str:
-    client = OpenAI(api_key=openai_api_key or os.getenv("OPENAI_API_KEY"))
-    if not client.api_key:
-        raise ValueError("OpenAI API key not provided. Set OPENAI_API_KEY or pass key.")
+# def generate_sql_from_nl(nl_query: str, schema_text: str, openai_api_key: str=None, model: str="gpt-4o") -> str:
+#     client = OpenAI(api_key=openai_api_key or os.getenv("GEMINI_API_KEY"))
+#     if not client.api_key:
+#         raise ValueError("OpenAI API key not provided. Set OPENAI_API_KEY or pass key.")
 
+#     prompt = build_prompt(nl_query, schema_text)
+
+#     resp = client.chat.completions.create(
+#         model=model,
+#         messages=[
+#             {"role": "system", "content": "You convert natural language to SQL. Be precise, safe and concise."},
+#             {"role": "user", "content": prompt}
+#         ],
+#         max_tokens=512,
+#         temperature=0.0,
+#     )
+
+#     text = resp.choices[0].message.content.strip()
+#     text = sanitize_sql_text(text)
+
+#     if not re.match(r"^\s*SELECT\b", text, flags=re.IGNORECASE):
+#         if text.strip().upper().startswith("CANNOT_ANSWER"):
+#             return "CANNOT_ANSWER"
+#         raise ValueError("Generated SQL is not a SELECT statement. Generated: " + text[:200])
+
+#     return text
+# ...existing code...
+import google.generativeai as genai
+
+def generate_sql_from_nl(nl_query: str, schema_text: str, gemini_api_key: str=None) -> str:
+    api_key = gemini_api_key or os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise ValueError("Gemini API key not provided. Set GEMINI_API_KEY or pass key.")
+
+    genai.configure(api_key=api_key)
+    model_obj = genai.GenerativeModel()
     prompt = build_prompt(nl_query, schema_text)
 
-    resp = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": "You convert natural language to SQL. Be precise, safe and concise."},
-            {"role": "user", "content": prompt}
-        ],
-        max_tokens=512,
-        temperature=0.0,
+    response = model_obj.generate_content(
+        prompt,
+        generation_config={"temperature": 0.0, "max_output_tokens": 512}
     )
-
-    text = resp.choices[0].message.content.strip()
+    text = response.text.strip()
     text = sanitize_sql_text(text)
 
     if not re.match(r"^\s*SELECT\b", text, flags=re.IGNORECASE):
